@@ -1,0 +1,37 @@
+CC = x86_64-w64-mingw32-gcc
+AR = x86_64-w64-mingw32-ar
+
+OUT = build/win
+
+EXE = \
+	$(OUT)/skope.exe \
+  #
+
+all : $(EXE)
+
+LIB = \
+	-lm \
+  -pthread \
+	-lpthread \
+  -lws2_32 \
+  #
+
+COPTS = \
+  -D_GNU_SOURCE \
+  -Wall \
+  -g
+
+$(OUT)/skope.exe : skope.c skred-mem.c build/win/libraylib.a
+	$(CC) -D_GNU_SOURCE -L build/win -I raylib/src $^ -o $@ -lraylib -lm -lgdi32 -lwinmm -lwinpthread -mwindows
+
+build/win/libraylib.a :
+	mkdir -p build/win
+	cd raylib/src && make clean && \
+  make PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=STATIC OS=Windows_NT \
+  CC=x86_64-w64-mingw32-gcc \
+  AR=x86_64-w64-mingw32-ar \
+  && cp libraylib.a ../../build/win/
+
+clean :
+	rm -f $(OUT)/*.o
+	rm -f $(EXE)
